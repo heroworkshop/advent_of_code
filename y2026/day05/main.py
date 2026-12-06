@@ -30,6 +30,32 @@ def part1():
     result = sum(int(x) for x in results)
     print(result)
 
+
+def part2():
+    data = Path("data.txt").read_text() if not DEBUG else EXAMPLE
+    buttons = parse(data)
+    funcs = [make_func(b) for b in buttons]
+    results = set()
+    queue = [[f] for f in funcs]
+    term = 0
+    while queue:
+        f_list = queue.pop(-1)
+        r = "0"
+        for f in f_list:
+            r = f(r)
+        if len(r) < 5 and len(f_list) < 3:
+            results.add(r)
+            for f in funcs:
+                queue.append([*f_list, f])
+        else:
+            term += 1
+        print(f"\r{len(results)} found {len(queue)} to go, {term=}", end="")
+    print()
+    print(sorted(int(i) for i in results))
+    result = sum(int(x) for x in results)
+    print(result)
+
+
 def append(v, disp):
     if disp == "0":
         return v
@@ -78,3 +104,4 @@ def parse(data):
 
 if __name__ == "__main__":
     part1()
+    part2()
