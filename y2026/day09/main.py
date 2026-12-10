@@ -85,31 +85,32 @@ def update(grid: Grid) -> int:
             neighbours = get_neighbours(grid, (x, y))
             new_v = ""
             up, right, down, left = neighbours
-            if up in BLOCKS_UP and down in BLOCKS_DOWN and left not in BLOCKS_LEFT and right not in BLOCKS_RIGHT:
-                new_v = "-"
-            if right in BLOCKS_RIGHT and left in BLOCKS_LEFT and up not in BLOCKS_UP and down not in BLOCKS_DOWN:
-                new_v = "|"
-            if up in BLOCKS_UP and left in BLOCKS_LEFT and right not in BLOCKS_RIGHT and down not in BLOCKS_DOWN:
-                new_v = "F"
-            if up in BLOCKS_UP and right in BLOCKS_RIGHT and left not in BLOCKS_LEFT and down not in BLOCKS_DOWN:
-                new_v = "7"
-            if down in BLOCKS_DOWN and left in BLOCKS_LEFT and up not in BLOCKS_UP and right not in BLOCKS_RIGHT:
-                new_v = "L"
-            if down in BLOCKS_DOWN and right in BLOCKS_RIGHT and up not in BLOCKS_UP and left not in BLOCKS_LEFT:
-                new_v = "J"
-            if not new_v and len([n for n in neighbours if n != "#" ]) == 2:
-                if left not in BLOCKS_LEFT and right not in BLOCKS_RIGHT:
-                    new_v = "-"
-                if up not in BLOCKS_UP and down not in BLOCKS_DOWN:
-                    new_v = "|"
-                if right not in BLOCKS_RIGHT and down not in BLOCKS_DOWN:
-                    new_v = "F"
-                if left not in BLOCKS_LEFT and down not in BLOCKS_DOWN:
-                    new_v = "7"
-                if up not in BLOCKS_UP and right not in BLOCKS_RIGHT:
-                    new_v = "L"
-                if up not in BLOCKS_UP and left not in BLOCKS_LEFT:
-                    new_v = "J"
+            new_v = deduce_block(neighbours)
+            # if up in BLOCKS_UP and down in BLOCKS_DOWN and left not in BLOCKS_LEFT and right not in BLOCKS_RIGHT:
+            #     new_v = "-"
+            # if right in BLOCKS_RIGHT and left in BLOCKS_LEFT and up not in BLOCKS_UP and down not in BLOCKS_DOWN:
+            #     new_v = "|"
+            # if up in BLOCKS_UP and left in BLOCKS_LEFT and right not in BLOCKS_RIGHT and down not in BLOCKS_DOWN:
+            #     new_v = "F"
+            # if up in BLOCKS_UP and right in BLOCKS_RIGHT and left not in BLOCKS_LEFT and down not in BLOCKS_DOWN:
+            #     new_v = "7"
+            # if down in BLOCKS_DOWN and left in BLOCKS_LEFT and up not in BLOCKS_UP and right not in BLOCKS_RIGHT:
+            #     new_v = "L"
+            # if down in BLOCKS_DOWN and right in BLOCKS_RIGHT and up not in BLOCKS_UP and left not in BLOCKS_LEFT:
+            #     new_v = "J"
+            # if not new_v and len([n for n in neighbours if n != "#" ]) == 2:
+            #     if left not in BLOCKS_LEFT and right not in BLOCKS_RIGHT:
+            #         new_v = "-"
+            #     if up not in BLOCKS_UP and down not in BLOCKS_DOWN:
+            #         new_v = "|"
+            #     if right not in BLOCKS_RIGHT and down not in BLOCKS_DOWN:
+            #         new_v = "F"
+            #     if left not in BLOCKS_LEFT and down not in BLOCKS_DOWN:
+            #         new_v = "7"
+            #     if up not in BLOCKS_UP and right not in BLOCKS_RIGHT:
+            #         new_v = "L"
+            #     if up not in BLOCKS_UP and left not in BLOCKS_LEFT:
+            #         new_v = "J"
             if not new_v:
                 continue
             grid.cells[(x, y)] = new_v
@@ -117,7 +118,31 @@ def update(grid: Grid) -> int:
             show_grid(grid)
     return count
 
+block_edges = {
+    "#": (0,0,0,0),
+    "J": (1,0,0,1),
+    "L": (1,0,1,0),
+    "F": (0,1,1,0),
+    "7": (0,0,1,1),
+    "-": (0,1,0,1),
+    "|": (1,0,1,0),
+    "?": (1,1,1,1),
+}
 
+rev_block_edges = {
+    v: k for k, v in block_edges.items()
+}
+
+def deduce_block(neighbours):
+    up, right, down, left = neighbours
+    match_block = (
+        block_edges[up][2],
+        block_edges[right][3],
+        block_edges[down][0],
+        block_edges[left][1]
+    )
+    block_type = rev_block_edges.get(match_block, "?")
+    return block_type if block_type not in ["#", "?"] else ""
 
 
 def get_neighbours(grid:Grid, pos: Tuple[int, int]) -> Tuple[str, ...]:
@@ -130,7 +155,7 @@ def get_neighbours(grid:Grid, pos: Tuple[int, int]) -> Tuple[str, ...]:
     def at(p):
         if p[0] < 0 or p[0] >= grid.width or p[1] < 0 or p[1] >= grid.height:
             return "#"
-        return grid.cells.get((p[0], p[1]), "")
+        return grid.cells.get((p[0], p[1]), "?")
 
     return tuple(
         at((v[0] + pos[0], v[1] + pos[1]))
