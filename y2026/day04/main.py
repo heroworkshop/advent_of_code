@@ -21,11 +21,37 @@ def part1():
 
 def part2():
     data = Path("data.txt").read_text() if not DEBUG else EXAMPLE
-
+    data = "".join(data.split("\n"))
+    for step in range(len(data)):
+        show_slices(step, data)
+        result = valid_solution(step, data)
+        if result:
+            break
 
     result = 0
     print(result)
 
+def show_slices(step, data):
+    p = 0
+    while p < len(data):
+        print(data[p: p+step])
+        p += step
+
+def valid_solution(step: int, data: str) -> str | None:
+    result = ""
+    for p0 in range(step):
+        options = set()
+        for p in range(p0, len(data), step):
+            options.add(data[p])
+        options.remove("?")
+        if len(options) > 1:
+            print(" X")
+            return None
+        result += options.pop() if options else "?"
+
+        print("\r{result}", end="")
+    print()
+    return result
 
 def append(v, disp):
     if disp == "0":

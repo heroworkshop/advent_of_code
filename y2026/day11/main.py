@@ -26,71 +26,66 @@ def part2():
     left = 7600001 - 100000
     right = 1760000100
     step = 100000
-    count, pre, post = find_2026(left,right,step)
+    result = 0
 
-    while step >= 1:
-        print(left, right, step)
-        a,b = find_first_2026(left, right + step, step)
-        step= step // 2
-        left = a
-        right = b
+    p = 0
+    for _ in range(100):
+        pre, post = scan(p, step)
 
-    print("block start=", right)
-    result_left = right
+        a, b = find_edge(pre, pre + step)
+        c, d = find_edge(post - step, post)
 
-    step = 100000
-    right = 1760000100
-    left = right - step
-    while step >= 1:
-        print(left, right, step)
-        a,b = find_last_2026(left - step, right + step, step)
-        step= step // 2
-        left = a
-        right = b
+        ra = process_acc(a)
+        rb = process_acc(b)
+        rc = process_acc(c)
+        rd = process_acc(d)
 
-    print("block end", left)
-    result_right = left
+        print (f"{a} -> {ra} ... {b} -> {rb}")
+        print (f"{c} -> {rc} ... {d} -> {rd}")
+
+        result += (d - b)
+        print (f"{result=}")
+        p = d
 
 
-    result = result_right - result_left
-    print(result)
-
-def find_first_2026(start, end, step):
-    last = start
-    for i in range(start, end, step):
-        if 2026 == process_acc(i):
-            return last, i
-        last = i
-    return last, None
-
-
-def find_last_2026(start, end, step):
-    last = start
-    for i in range(start, end, step):
-        if 2026 != process_acc(i):
-            return last, i
-        last = i
-    return last, None
-
-
-def find_2026(start, end, step):
-    count = 0
-    pre = 0
-    post = 0
+def scan(start: int, step: int) -> tuple[int, int]:
     left = right = None
-
-    for i in range(start, end, step):
-        if 2026 == process_acc(i):
-            count += 1
-        else:
-            if count:
-                post += 1
-                right = i
+    p = start
+    found = False
+    assert process_acc(p) != 2026
+    while True:
+        result = process_acc(p)
+        if not found:
+            if result != 2026:
+                left = p
             else:
-                pre += 1
-                left = i
-    print(f"{start} {end} {step} = {count}")
-    return count, left, right
+                found = True
+        else:
+            if result != 2026:
+                right = p
+                break
+        p += step
+
+    return left, right
+
+def find_edge(left: int, right: int) -> tuple[int, int]:
+    mid = (left + right) // 2
+    r1 = process_acc(left)
+    rm = process_acc(mid)
+    r2 = process_acc(right)
+    if rm == 2026:
+        if r1 == 2026:
+            right = mid
+        else:
+            left = mid
+    else:
+        if r1 == 2026:
+            left = mid
+        else:
+            right = mid
+
+    return left, right
+
 
 if __name__ == "__main__":
     part1()
